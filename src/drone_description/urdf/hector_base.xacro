@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<!--
+  Hector quadrotor airframe.
+
+  Mesh, mass and inertia come from hector_quadrotor_description (TU Darmstadt, BSD licence,
+  see LICENSE.hector_quadrotor). The ROS 1 Gazebo plugins of the original are replaced by
+  gazebo_ros_force: the Python flight controller computes the total thrust and body torque
+  and sends them on /wrench.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="hector_base">
+    <link name="base_link">
+      <inertial>
+        <mass value="1.477"/>
+        <inertia ixx="0.01152" ixy="0" ixz="0" iyy="0.01152" iyz="0" izz="0.0218"/>
+      </inertial>
+      <visual>
+        <geometry>
+          <mesh filename="package://drone_description/meshes/quadrotor_base.dae"/>
+        </geometry>
+      </visual>
+      <!-- Simple shapes instead of the mesh: faster and more stable contacts. -->
+      <collision name="rotor_disc">
+        <origin xyz="0 0 0.015"/>
+        <geometry><cylinder radius="0.45" length="0.05"/></geometry>
+      </collision>
+      <collision name="left_skid">
+        <origin xyz="0 0.1 -0.17"/>
+        <geometry><box size="0.22 0.02 0.025"/></geometry>
+      </collision>
+      <collision name="right_skid">
+        <origin xyz="0 -0.1 -0.17"/>
+        <geometry><box size="0.22 0.02 0.025"/></geometry>
+      </collision>
+    </link>
+
+    <gazebo>
+      <plugin name="thrust_and_torque" filename="libgazebo_ros_force.so">
+        <ros>
+          <remapping>gazebo_ros_force:=/wrench</remapping>
+        </ros>
+        <link_name>base_link</link_name>
+        <force_frame>link</force_frame>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+
+</robot>

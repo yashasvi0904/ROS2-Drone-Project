@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="moving_pillar">
+    <link name="body">
+      <pose>0 0 2 0 0 0</pose>
+      <gravity>false</gravity>
+      <inertial>
+        <mass>50</mass>
+        <inertia><ixx>70</ixx><iyy>70</iyy><izz>5</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+      </inertial>
+      <collision name="collision">
+        <pose>0 0 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.35</radius><length>3.9</length></cylinder></geometry>
+      </collision>
+      <visual name="visual">
+        <pose>0 0 0.05 0 0 0</pose>
+        <geometry><cylinder><radius>0.35</radius><length>3.9</length></cylinder></geometry>
+        <material><ambient>0.9 0.5 0.1 1</ambient><diffuse>0.9 0.5 0.1 1</diffuse></material>
+      </visual>
+    </link>
+    <plugin name="drive" filename="libgazebo_ros_planar_move.so">
+      <ros>
+        <namespace>/pillar</namespace>
+        <remapping>odom:=planar_odom</remapping>
+      </ros>
+      <update_rate>50</update_rate>
+      <publish_rate>10</publish_rate>
+      <publish_odom>false</publish_odom>
+      <publish_odom_tf>false</publish_odom_tf>
+      <robot_base_frame>body</robot_base_frame>
+    </plugin>
+    <plugin name="ground_truth" filename="libgazebo_ros_p3d.so">
+      <ros><namespace>/pillar</namespace></ros>
+      <body_name>body</body_name>
+      <frame_name>world</frame_name>
+      <update_rate>20</update_rate>
+    </plugin>
+  </model>
+</sdf>

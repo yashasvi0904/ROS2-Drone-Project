@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<!--
+  Top-level robot description: Hector quadrotor airframe plus its sensors.
+
+  xacro drone.urdf.xacro lidar:=true front_camera:=true down_camera:=true
+-->
+<robot name="hector_drone" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Cameras are the expensive sensors; switch off the ones a mission does not use. -->
+  <xacro:arg name="lidar" default="true"/>
+  <xacro:arg name="front_camera" default="true"/>
+  <xacro:arg name="down_camera" default="true"/>
+
+  <xacro:include filename="$(find drone_description)/urdf/hector_base.xacro"/>
+  <xacro:include filename="$(find drone_description)/urdf/sensors.xacro"/>
+
+  <xacro:hector_base/>
+
+  <xacro:imu parent="base_link" rate="100"/>
+  <xacro:gps parent="base_link" rate="5"/>
+  <xacro:ground_truth body="base_link" rate="100"/>
+  <xacro:sonar parent="base_link" xyz="-0.16 0 -0.012" rate="10"/>
+
+  <xacro:if value="$(arg lidar)">
+    <!-- On top, above the rotor plane (z = 0.04), so the beams clear the airframe. -->
+    <xacro:lidar parent="base_link" xyz="0 0 0.08" rate="15" samples="360" max_range="10.0"/>
+  </xacro:if>
+
+  <xacro:if value="$(arg front_camera)">
+    <xacro:camera name="front_camera" parent="base_link" xyz="0.12 0 -0.09" rpy="0 0 0"
+                  rate="15" width="640" height="480" hfov="1.3963"/>
+  </xacro:if>
+
+  <xacro:if value="$(arg down_camera)">
+    <!-- Pitched 90 degrees down: the top of the image is the drone's forward direction.
+         Mounted low so that the landing skids stay out of the picture. -->
+    <xacro:camera name="down_camera" parent="base_link" xyz="0 0 -0.15" rpy="0 ${pi/2} 0"
+                  rate="20" width="640" height="480" hfov="1.3963"/>
+  </xacro:if>
+
+</robot>

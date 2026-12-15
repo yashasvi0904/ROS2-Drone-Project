@@ -1,0 +1,192 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <world name="obstacle_course">
+
+    <physics type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+
+    <scene>
+      <ambient>0.6 0.6 0.6 1</ambient>
+      <background>0.62 0.76 0.9 1</background>
+      <shadows>false</shadows>
+    </scene>
+
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <latitude_deg>12.9716</latitude_deg>
+      <longitude_deg>77.5946</longitude_deg>
+      <elevation>900</elevation>
+      <heading_deg>0</heading_deg>
+    </spherical_coordinates>
+
+    <gui>
+      <camera name="user_camera"><pose>9 -19 17 0 0.75 1.5708</pose></camera>
+    </gui>
+
+    <light name="sun" type="directional">
+      <pose>0 0 20 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.1 0.1 0.1 1</specular>
+      <direction>-0.4 0.2 -0.9</direction>
+      <cast_shadows>false</cast_shadows>
+    </light>
+
+    <model name="ground">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+          <material><ambient>0.5 0.52 0.5 1</ambient><diffuse>0.5 0.52 0.5 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 1. Forest of pillars -->
+    <model name="pillar_1">
+      <static>true</static>
+      <pose>3 0.3 2 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.35</radius><length>4</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.35</radius><length>4</length></cylinder></geometry>
+          <material><ambient>0.45 0.5 0.6 1</ambient><diffuse>0.45 0.5 0.6 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="pillar_2">
+      <static>true</static>
+      <pose>4.5 2.6 2 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.35</radius><length>4</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.35</radius><length>4</length></cylinder></geometry>
+          <material><ambient>0.45 0.5 0.6 1</ambient><diffuse>0.45 0.5 0.6 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="pillar_3">
+      <static>true</static>
+      <pose>4.8 -2.2 2 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.35</radius><length>4</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.35</radius><length>4</length></cylinder></geometry>
+          <material><ambient>0.45 0.5 0.6 1</ambient><diffuse>0.45 0.5 0.6 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="pillar_4">
+      <static>true</static>
+      <pose>6.2 0.4 2 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.35</radius><length>4</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.35</radius><length>4</length></cylinder></geometry>
+          <material><ambient>0.45 0.5 0.6 1</ambient><diffuse>0.45 0.5 0.6 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="pillar_5">
+      <static>true</static>
+      <pose>6.8 -4.2 2 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.35</radius><length>4</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.35</radius><length>4</length></cylinder></geometry>
+          <material><ambient>0.45 0.5 0.6 1</ambient><diffuse>0.45 0.5 0.6 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="pillar_6">
+      <static>true</static>
+      <pose>7 4.3 2 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.35</radius><length>4</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.35</radius><length>4</length></cylinder></geometry>
+          <material><ambient>0.45 0.5 0.6 1</ambient><diffuse>0.45 0.5 0.6 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 2. Dead end that opens towards the start: steering straight at the goal gets stuck here -->
+    <model name="trap_back">
+      <static>true</static>
+      <pose>12 0 2 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.25 5 4</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.25 5 4</size></box></geometry>
+          <material><ambient>0.55 0.4 0.32 1</ambient><diffuse>0.55 0.4 0.32 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="trap_left">
+      <static>true</static>
+      <pose>10.75 2.4 2 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>2.75 0.25 4</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>2.75 0.25 4</size></box></geometry>
+          <material><ambient>0.55 0.4 0.32 1</ambient><diffuse>0.55 0.4 0.32 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="trap_right">
+      <static>true</static>
+      <pose>10.75 -2.4 2 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>2.75 0.25 4</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>2.75 0.25 4</size></box></geometry>
+          <material><ambient>0.55 0.4 0.32 1</ambient><diffuse>0.55 0.4 0.32 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 3. Wall with a 2.5 m gap -->
+    <model name="gap_wall_left">
+      <static>true</static>
+      <pose>15.5 5.5 2 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.25 5.5 4</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.25 5.5 4</size></box></geometry>
+          <material><ambient>0.55 0.4 0.32 1</ambient><diffuse>0.55 0.4 0.32 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="gap_wall_right">
+      <static>true</static>
+      <pose>15.5 -3.25 2 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.25 7 4</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.25 7 4</size></box></geometry>
+          <material><ambient>0.55 0.4 0.32 1</ambient><diffuse>0.55 0.4 0.32 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 4. Moving obstacle in front of the goal area, driven by the path_driver node -->
+    <include>
+      <uri>model://moving_pillar</uri>
+      <pose>18 -2 0 0 0 1.5708</pose>
+    </include>
+
+  </world>
+</sdf>

@@ -1,0 +1,162 @@
+<?xml version="1.0"?>
+<!-- Onboard sensors. Every macro adds the link, its joint and the Gazebo plugin. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- A light box fixed to its parent, shared by all sensors that have a body. -->
+  <xacro:macro name="sensor_body" params="link parent xyz rpy size mass rgba">
+    <link name="${link}">
+      <inertial>
+        <mass value="${mass}"/>
+        <inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/>
+      </inertial>
+      <visual>
+        <geometry><box size="${size}"/></geometry>
+        <material name="${link}_colour"><color rgba="${rgba}"/></material>
+      </visual>
+    </link>
+    <joint name="${link}_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${link}"/>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- /imu : sensor_msgs/Imu -->
+  <xacro:macro name="imu" params="parent rate">
+    <gazebo reference="${parent}">
+      <sensor name="imu" type="imu">
+        <always_on>true</always_on>
+        <update_rate>${rate}</update_rate>
+        <imu>
+          <angular_velocity>
+            <xacro:axis_noise stddev="0.005"/>
+          </angular_velocity>
+          <linear_acceleration>
+            <xacro:axis_noise stddev="0.05"/>
+          </linear_acceleration>
+        </imu>
+        <plugin name="imu_plugin" filename="libgazebo_ros_imu_sensor.so">
+          <ros><remapping>~/out:=/imu</remapping></ros>
+          <initial_orientation_as_reference>false</initial_orientation_as_reference>
+          <frame_name>${parent}</frame_name>
+        </plugin>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:macro name="axis_noise" params="stddev">
+    <x><noise type="gaussian"><mean>0</mean><stddev>${stddev}</stddev></noise></x>
+    <y><noise type="gaussian"><mean>0</mean><stddev>${stddev}</stddev></noise></y>
+    <z><noise type="gaussian"><mean>0</mean><stddev>${stddev}</stddev></noise></z>
+  </xacro:macro>
+
+  <!-- /gps/fix : sensor_msgs/NavSatFix -->
+  <xacro:macro name="gps" params="parent rate">
+    <gazebo reference="${parent}">
+      <sensor name="gps" type="gps">
+        <always_on>true</always_on>
+        <update_rate>${rate}</update_rate>
+        <plugin name="gps_plugin" filename="libgazebo_ros_gps_sensor.so">
+          <ros><remapping>~/out:=/gps/fix</remapping></ros>
+          <frame_name>${parent}</frame_name>
+        </plugin>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+
+  <!-- /odom : nav_msgs/Odometry, true pose and velocity in the world frame -->
+  <xacro:macro name="ground_truth" params="body rate">
+    <gazebo>
+      <plugin name="ground_truth" filename="libgazebo_ros_p3d.so">
+        <ros><remapping>odom:=/odom</remapping></ros>
+        <body_name>${body}</body_name>
+        <frame_name>world</frame_name>
+        <update_rate>${rate}</update_rate>
+        <gaussian_noise>0.0</gaussian_noise>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+
+  <!-- /sonar : sensor_msgs/Range, height above ground -->
+  <xacro:macro name="sonar" params="parent xyz rate">
+    <xacro:sensor_body link="sonar_link" parent="${parent}" xyz="${xyz}" rpy="0 ${pi/2} 0"
+                       size="0.01 0.02 0.02" mass="0.005" rgba="0.2 0.2 0.2 1"/>
+    <gazebo reference="sonar_link">
+      <sensor name="sonar" type="ray">
+        <always_on>true</always_on>
+        <update_rate>${rate}</update_rate>
+        <ray>
+          <scan>
+            <horizontal><samples>3</samples><min_angle>-0.15</min_angle><max_angle>0.15</max_angle></horizontal>
+            <vertical><samples>3</samples><min_angle>-0.15</min_angle><max_angle>0.15</max_angle></vertical>
+          </scan>
+          <range><min>0.03</min><max>10.0</max><resolution>0.01</resolution></range>
+        </ray>
+        <plugin name="sonar_plugin" filename="libgazebo_ros_ray_sensor.so">
+          <ros><remapping>~/out:=/sonar</remapping></ros>
+          <output_type>sensor_msgs/Range</output_type>
+          <radiation_type>ultrasound</radiation_type>
+          <frame_name>sonar_link</frame_name>
+        </plugin>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+
+  <!-- /scan : sensor_msgs/LaserScan, 360 degrees -->
+  <xacro:macro name="lidar" params="parent xyz rate samples max_range">
+    <xacro:sensor_body link="lidar_link" parent="${parent}" xyz="${xyz}" rpy="0 0 0"
+                       size="0.05 0.05 0.06" mass="0.05" rgba="0.1 0.1 0.1 1"/>
+    <gazebo reference="lidar_link">
+      <sensor name="lidar" type="ray">
+        <always_on>true</always_on>
+        <update_rate>${rate}</update_rate>
+        <ray>
+          <scan>
+            <horizontal>
+              <samples>${samples}</samples>
+              <min_angle>${-pi}</min_angle>
+              <max_angle>${pi - 2*pi/samples}</max_angle>
+            </horizontal>
+          </scan>
+          <range><min>0.2</min><max>${max_range}</max><resolution>0.01</resolution></range>
+          <noise><type>gaussian</type><mean>0</mean><stddev>0.01</stddev></noise>
+        </ray>
+        <plugin name="lidar_plugin" filename="libgazebo_ros_ray_sensor.so">
+          <ros><remapping>~/out:=/scan</remapping></ros>
+          <output_type>sensor_msgs/LaserScan</output_type>
+          <frame_name>lidar_link</frame_name>
+        </plugin>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+
+  <!-- /<name>/image_raw and /<name>/camera_info -->
+  <xacro:macro name="camera" params="name parent xyz rpy rate width height hfov">
+    <xacro:sensor_body link="${name}_link" parent="${parent}" xyz="${xyz}" rpy="${rpy}"
+                       size="0.015 0.03 0.03" mass="0.01" rgba="0.1 0.1 0.3 1"/>
+    <!-- Optical frame: z forward, x right, y down (REP 103). -->
+    <link name="${name}_optical_frame"/>
+    <joint name="${name}_optical_joint" type="fixed">
+      <parent link="${name}_link"/>
+      <child link="${name}_optical_frame"/>
+      <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+    </joint>
+    <gazebo reference="${name}_link">
+      <sensor name="${name}" type="camera">
+        <always_on>true</always_on>
+        <update_rate>${rate}</update_rate>
+        <camera name="${name}">
+          <horizontal_fov>${hfov}</horizontal_fov>
+          <image><width>${width}</width><height>${height}</height><format>R8G8B8</format></image>
+          <clip><near>0.05</near><far>100</far></clip>
+          <noise><type>gaussian</type><mean>0</mean><stddev>0.01</stddev></noise>
+        </camera>
+        <plugin name="${name}_plugin" filename="libgazebo_ros_camera.so">
+          <camera_name>${name}</camera_name>
+          <frame_name>${name}_optical_frame</frame_name>
+        </plugin>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+
+</robot>

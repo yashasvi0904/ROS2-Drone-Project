@@ -1,0 +1,199 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <world name="vehicle_tracking">
+
+    <physics type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+
+    <scene>
+      <ambient>0.6 0.6 0.6 1</ambient>
+      <background>0.62 0.76 0.9 1</background>
+      <shadows>false</shadows>
+    </scene>
+
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <latitude_deg>12.9716</latitude_deg>
+      <longitude_deg>77.5946</longitude_deg>
+      <elevation>900</elevation>
+      <heading_deg>0</heading_deg>
+    </spherical_coordinates>
+
+    <gui>
+      <camera name="user_camera"><pose>0 -24 22 0 0.75 1.5708</pose></camera>
+    </gui>
+
+    <light name="sun" type="directional">
+      <pose>0 0 20 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.1 0.1 0.1 1</specular>
+      <direction>-0.4 0.2 -0.9</direction>
+      <cast_shadows>false</cast_shadows>
+    </light>
+
+    <model name="ground">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+          <material><ambient>0.3 0.47 0.25 1</ambient><diffuse>0.3 0.47 0.25 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Road: a rectangular loop, visual only -->
+    <model name="road_south">
+      <static>true</static>
+      <pose>0 -8 0.005 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>27 3 0.01</size></box></geometry>
+          <material><ambient>0.27 0.27 0.29 1</ambient><diffuse>0.27 0.27 0.29 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="road_north">
+      <static>true</static>
+      <pose>0 8 0.005 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>27 3 0.01</size></box></geometry>
+          <material><ambient>0.27 0.27 0.29 1</ambient><diffuse>0.27 0.27 0.29 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="road_west">
+      <static>true</static>
+      <pose>-12 0 0.005 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>3 13 0.01</size></box></geometry>
+          <material><ambient>0.27 0.27 0.29 1</ambient><diffuse>0.27 0.27 0.29 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="road_east">
+      <static>true</static>
+      <pose>12 0 0.005 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>3 13 0.01</size></box></geometry>
+          <material><ambient>0.27 0.27 0.29 1</ambient><diffuse>0.27 0.27 0.29 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- The car drives under this bridge and is hidden from the camera for a moment -->
+    <model name="bridge_deck">
+      <static>true</static>
+      <pose>0 8 2.6 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>2.5 6 0.2</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>2.5 6 0.2</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="bridge_pier_1">
+      <static>true</static>
+      <pose>0 5.2 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>2.5 0.3 2.5</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>2.5 0.3 2.5</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="bridge_pier_2">
+      <static>true</static>
+      <pose>0 10.8 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>2.5 0.3 2.5</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>2.5 0.3 2.5</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Decoys that the detector must reject -->
+    <model name="blue_parked_car">
+      <static>true</static>
+      <pose>5 -5 0.3 0 0 0.3</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>1.8 0.9 0.6</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>1.8 0.9 0.6</size></box></geometry>
+          <material><ambient>0.1 0.15 0.7 1</ambient><diffuse>0.1 0.15 0.7 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="red_barrel_1">
+      <static>true</static>
+      <pose>-5 -5.6 0.4 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.25</radius><length>0.8</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.25</radius><length>0.8</length></cylinder></geometry>
+          <material><ambient>0.8 0.03 0.03 1</ambient><diffuse>0.8 0.03 0.03 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="red_barrel_2">
+      <static>true</static>
+      <pose>9.3 2 0.4 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.25</radius><length>0.8</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.25</radius><length>0.8</length></cylinder></geometry>
+          <material><ambient>0.8 0.03 0.03 1</ambient><diffuse>0.8 0.03 0.03 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="red_barrier">
+      <static>true</static>
+      <pose>-9 2 0.3 0 0 1.5708</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>4 0.15 0.6</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>4 0.15 0.6</size></box></geometry>
+          <material><ambient>0.8 0.03 0.03 1</ambient><diffuse>0.8 0.03 0.03 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="building">
+      <static>true</static>
+      <pose>0 0 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>6 4 2.5</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>6 4 2.5</size></box></geometry>
+          <material><ambient>0.7 0.65 0.55 1</ambient><diffuse>0.7 0.65 0.55 1</diffuse><specular>0 0 0 1</specular></material>
+        </visual>
+      </link>
+    </model>
+
+    <include>
+      <uri>model://ground_vehicle</uri>
+      <pose>-4 -8 0.02 0 0 0</pose>
+    </include>
+
+  </world>
+</sdf>

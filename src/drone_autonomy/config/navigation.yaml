@@ -1,0 +1,27 @@
+# Obstacle course: take-off, navigation and the moving pillar.
+/flight_controller:
+  ros__parameters:
+    use_sim_time: true
+    auto_takeoff: true
+    takeoff_height: 2.0
+
+/go_to_goal:
+  ros__parameters:
+    use_sim_time: true
+    cruise_height: 2.0        # [m] used for goals with z = 0
+    goal_tolerance: 0.25      # [m]
+    max_speed: 1.5            # [m/s]
+    # Distances are measured from the drone's centre; its rotor tips reach 0.5 m.
+    min_clearance: 0.95       # [m] planned paths never get closer to obstacles than this
+    comfort_clearance: 1.5    # [m] preferred distance when there is room
+    safe_distance: 0.85       # [m] back off from anything closer than this
+    map_size: 60.0            # [m] square map, centred on the take-off point
+    give_up_time: 10.0        # [s] without any way to the goal
+
+/pillar/path_driver:
+  ros__parameters:
+    use_sim_time: true
+    waypoints: [18.0, 3.5, 18.0, -3.5]
+    speed: 0.5
+    switch_distance: 0.3
+    max_turn_rate: 1.0
